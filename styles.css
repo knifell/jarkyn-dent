@@ -27,6 +27,10 @@ a { color: inherit; }
 .nav { display: flex; gap: 22px; margin-left: auto; }
 .nav a { text-decoration: none; color: var(--ink-2); font-weight: 500; }
 .nav a:hover { color: var(--ink); }
+.lang { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.lang[hidden] { display: none; }
+.lang button { min-width: 48px; min-height: 38px; border: 0; border-radius: 999px; background: none; font: 700 13px Manrope, sans-serif; color: var(--ink-2); cursor: pointer; }
+.lang button.on { background: var(--teal); color: #fff; }
 
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 32px; padding: clamp(40px, 7vw, 96px) clamp(16px, 4vw, 56px) 40px; max-width: 1240px; margin: 0 auto; }
 .hero h1 { font-size: clamp(38px, 6vw, 72px); }
@@ -44,7 +48,7 @@ a { color: inherit; }
 
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 56px); }
 .fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px 24px; display: flex; flex-direction: column; gap: 2px; }
-.fact b { font: 700 28px Unbounded, sans-serif; color: var(--teal); }
+.fact b { font: 700 28px Unbounded, sans-serif; color: var(--teal); white-space: nowrap; }
 .fact span { color: var(--ink-2); }
 
 .block { max-width: 1240px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) clamp(16px, 4vw, 56px) 0; }
@@ -96,7 +100,7 @@ select:focus, input:focus { outline: 3px solid var(--mint); border-color: var(--
 
 @media (max-width: 860px) {
   .nav { display: none; }
-  .top .btn-small { margin-left: auto; }
+  .lang { margin-left: auto; }
   .hero { grid-template-columns: 1fr; text-align: left; padding-top: 32px; }
   .hero-art { order: -1; }
   .hero-art svg { max-width: 220px; margin: 0; }
