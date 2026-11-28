@@ -1,5 +1,25 @@
 (() => {
   const BASE = window.CLINIC;
+  // Личное демо по ссылке: ?n=Название&p=телефон&a=адрес&w=whatsapp(996...)&ig=instagram
+  const Q = new URLSearchParams(location.search);
+  // короткий вариант: ?d=base64url(JSON {n,p,a,w})
+  try {
+    const d = Q.get("d");
+    if (d) {
+      const bytes = Uint8Array.from(atob(d.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+      const o = JSON.parse(new TextDecoder().decode(bytes));
+      ["n", "p", "a", "w", "lang"].forEach((k) => { if (o[k]) Q.set(k, String(o[k])); });
+    }
+  } catch (e) { /* битая ссылка — показываем обычное демо */ }
+  const PERSONAL = Q.get("n");
+  if (PERSONAL) {
+    BASE.name = PERSONAL.slice(0, 60);
+    if (Q.get("p")) BASE.phone = Q.get("p").slice(0, 30);
+    if (Q.get("a")) { BASE.address = Q.get("a").slice(0, 120); if (BASE.kg) BASE.kg.address = BASE.address; }
+    if (Q.get("a")) BASE.mapQuery = /бишкек/i.test(BASE.address) ? BASE.address : "Бишкек, " + BASE.address;
+    if (/^\d{10,15}$/.test(Q.get("w") || "")) BASE.whatsapp = Q.get("w");
+    if (BASE.kg && Q.get("lang") === "ru") localStorage.setItem("lang", "ru");
+  }
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -73,6 +93,9 @@
     if (keep) sel.value = keep;
     renderDays(); renderTimes();
     $("[data-book-note]").textContent = "";
+    if (PERSONAL) $(".foot [data-t='demo']").textContent = lang === "kg"
+      ? `«${PERSONAL}» үчүн демо-мисал · баалар жана текст шарттуу`
+      : `демо-пример сайта для «${PERSONAL}» · цены и тексты условные`;
   }
 
   function renderDays() {
