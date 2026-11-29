@@ -8,7 +8,8 @@
   --fact-font: 700 20px "Unbounded", sans-serif; --avatar-font: 700 20px "Unbounded", sans-serif;
   --photo-r: 32px;
 }
-.hero h1 { font-size: clamp(34px, 9vw, 64px); }
+.hero h1 { font-size: clamp(30px, 8.2vw, 64px); }
+.logo { font-size: 16px; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-family: var(--body), system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; font-size: 16px; -webkit-font-smoothing: antialiased; padding-bottom: 84px; }
@@ -28,7 +29,7 @@ img { display: block; max-width: 100%; }
 .nav { display: none; gap: 28px; margin-left: auto; }
 .nav a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px; }
 .nav a:hover { color: var(--ink); }
-.top .btn-small { margin-left: auto; }
+.top .btn-small { display: none; margin-left: auto; }
 .lang { display: flex; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); margin-left: auto; }
 .lang[hidden] { display: none; }
 .lang + .btn-small { margin-left: 0; }
@@ -114,6 +115,7 @@ select:focus, input:focus { outline: none; border-color: var(--accent); }
   body { padding-bottom: 0; font-size: 17px; }
   .top { padding: 16px 40px; }
   .nav { display: flex; }
+  .top .btn-small { display: inline-flex; }
   .top .btn-small, .lang { margin-left: 0; }
   .hero { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; padding: 40px 40px 16px; }
   .hero .btn { width: auto; }
