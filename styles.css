@@ -8,8 +8,6 @@
   --fact-font: 700 20px "Unbounded", sans-serif; --avatar-font: 700 20px "Unbounded", sans-serif;
   --photo-r: 32px;
 }
-.hero h1 { font-size: clamp(30px, 8.2vw, 64px); }
-.logo { font-size: 16px; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-family: var(--body), system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; font-size: 16px; -webkit-font-smoothing: antialiased; padding-bottom: 84px; }
@@ -143,3 +141,7 @@ select:focus, input:focus { outline: none; border-color: var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* тема */
+.hero h1 { font-size: clamp(30px, 8.2vw, 64px); }
+.logo { font-size: 16px; }
