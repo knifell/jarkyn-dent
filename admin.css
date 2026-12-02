@@ -1,4 +1,6 @@
-.admin { background: #f2f0ea; }
+/* Цвета берём из темы сайта (styles.css) */
+:root { --teal: var(--accent); --teal-dark: var(--accent-2); --card: var(--surface); --ink-2: var(--muted); --mint: var(--soft); --mint-2: #E9F4F1; }
+.admin { background: var(--bg); }
 .tag { font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--mint); color: var(--teal-dark); }
 .btn-ghost { margin-left: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 .btn-ghost:hover { background: var(--mint-2); }
