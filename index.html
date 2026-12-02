@@ -74,6 +74,9 @@
         <label><span data-t="fName"></span>
           <input name="name" autocomplete="name" data-t-ph="fNamePh" required>
         </label>
+        <label><span data-t="fPhone"></span>
+          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0700 123 456" required pattern="[\d\s+()-]{9,20}">
+        </label>
         <button class="btn" type="submit" data-t="send"></button>
         <p class="book-note" data-book-note></p>
       </form>
@@ -98,7 +101,8 @@
 
   <footer class="foot">
     <span data-name></span> · <span data-t="demo"></span> ·
-    <a href="https://knifell.github.io/ilyaz-web-portfolio/" data-t="madeBy"></a>
+    <a href="https://knifell.github.io/ilyaz-web-portfolio/" data-t="madeBy"></a> ·
+    <a href="admin.html" data-admin-link data-t="adminLink"></a>
   </footer>
 
   <a class="wa-float" href="#book" data-t="book"></a>

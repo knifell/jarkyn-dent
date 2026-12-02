@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель клиники — демо</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="config.js"></script>
+</head>
+<body class="admin">
+  <header class="top">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span><span data-name></span></a>
+    <span class="tag">Панель</span>
+    <a class="btn btn-small btn-ghost" href="index.html">← На сайт</a>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <div>
+        <h1>Записи пациентов</h1>
+        <p class="sub2">Все заявки с сайта в одном месте. Меняйте статус в один клик.</p>
+      </div>
+      <a class="btn" href="index.html#book">+ Новая запись</a>
+    </div>
+
+    <section class="stats" data-stats></section>
+
+    <div class="bar">
+      <div class="tabs" role="tablist" data-tabs>
+        <button type="button" data-view="list" class="on">Заявки</button>
+        <button type="button" data-view="today">Сегодня</button>
+        <button type="button" data-view="patients">Пациенты</button>
+      </div>
+      <input type="search" placeholder="Поиск: имя или телефон" data-search aria-label="Поиск">
+      <select data-filter aria-label="Статус">
+        <option value="">Все статусы</option>
+        <option value="new">Новые</option>
+        <option value="ok">Подтверждены</option>
+        <option value="done">Пришли</option>
+        <option value="cancel">Отменены</option>
+      </select>
+    </div>
+
+    <section data-out></section>
+
+    <p class="demo-note">Демо: заявки хранятся в этом браузере. В настоящей версии — общая база, и заявки видны с телефона администратора.
+      <button type="button" class="link" data-reset>Сбросить примеры</button></p>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

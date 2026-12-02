@@ -35,6 +35,8 @@
       free: "Бесплатно", from: "от ", years: (n) => `Опыт ${n} лет`, today: "Сегодня", pickDay: "Сначала выберите день",
       noSlots: "На этот день мест нет — выберите другой", needSlot: "Выберите день и время.",
       demoNote: "Это демо: в настоящем сайте сейчас откроется WhatsApp клиники с готовым сообщением.",
+      fPhone: "Телефон", saved: "Заявка принята! Она уже в панели клиники — ", savedLink: "открыть панель",
+      adminLink: "панель клиники (демо)",
       wd: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"], locale: "ru-RU",
       msg: (c, s, d, t, n) => `Здравствуйте! Хочу записаться в «${c}».\nУслуга: ${s}\nДень: ${d}\nВремя: ${t}\nИмя: ${n}`
     },
@@ -47,6 +49,8 @@
       free: "Акысыз", from: "", years: (n) => `Тажрыйбасы ${n} жыл`, today: "Бүгүн", pickDay: "Алгач күндү тандаңыз",
       noSlots: "Бул күнгө орун жок — башка күндү тандаңыз", needSlot: "Күндү жана убакытты тандаңыз.",
       demoNote: "Бул демо: чыныгы сайтта азыр клиниканын WhatsApp'ы даяр билдирүү менен ачылат.",
+      fPhone: "Телефон", saved: "Арыз кабыл алынды! Ал клиниканын панелинде — ", savedLink: "панелди ачуу",
+      adminLink: "клиниканын панели (демо)",
       wd: ["Жш", "Дш", "Шш", "Шр", "Бш", "Жм", "Иш"], locale: "ky-KG",
       msg: (c, s, d, t, n) => `Саламатсызбы! «${c}» клиникасына жазылгым келет.\nКызмат: ${s}\nКүн: ${d}\nУбакыт: ${t}\nАты: ${n}`
     }
@@ -144,9 +148,18 @@
     if (!day || !time) { note.textContent = T.needSlot; return; }
     const s = C.services.find((x) => x.id === $("[data-book-service]").value);
     const d = day.toLocaleDateString(T.locale, { weekday: "long", day: "numeric", month: "long" });
-    const msg = T.msg(C.name, s.name, d, time, e.target.name.value.trim());
-    if (!BASE.whatsapp) { note.textContent = T.demoNote; return; }
-    window.open("https://wa.me/" + BASE.whatsapp + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    const name = e.target.name.value.trim(), phone = e.target.phone.value.trim();
+    const msg = T.msg(C.name, s.name, d, time, name) + "\nТел: " + phone;
+    // Заявка сохраняется для панели клиники (admin.html). В демо — в этом браузере.
+    const iso = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
+    try {
+      const list = JSON.parse(localStorage.getItem("bookings") || "[]");
+      list.push({ id: Date.now().toString(36), created: new Date().toISOString(), name, phone, service: BASE.services.find((x) => x.id === s.id).name, date: iso, time, status: "new" });
+      localStorage.setItem("bookings", JSON.stringify(list));
+    } catch (err) { /* хранилище недоступно — просто без панели */ }
+    note.innerHTML = esc(T.saved) + `<a href="admin.html">${esc(T.savedLink)}</a>`;
+    e.target.reset(); day = null; time = null; renderDays(); renderTimes();
+    if (BASE.whatsapp) window.open("https://wa.me/" + BASE.whatsapp + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
   });
 
   render();
