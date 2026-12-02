@@ -39,6 +39,55 @@
 
   let data = load(), view = "list", sortKey = "date", sortDir = 1;
 
+  // ── Уведомления о новых заявках ──
+  // «Увиденные» заявки помним; всё, чего ещё не видели, показываем всплывашкой + звук + системное уведомление.
+  const SEEN = "bookingsSeen";
+  const getSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN) || "null") || data.filter((b) => b.id.startsWith("demo")).map((b) => b.id)); } catch (e) { return new Set(); } };
+  let seen = getSeen();
+  const saveSeen = () => { try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch (e) { /* ок */ } };
+  saveSeen();
+  const fresh = () => data.filter((b) => !seen.has(b.id));
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1320].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        const t = ctx.currentTime + i * 0.18;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.start(t); o.stop(t + 0.17);
+      });
+    } catch (e) { /* без звука */ }
+  }
+  function sysNotify(b) {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      new Notification("Новая заявка — " + C.name, { body: `${b.name}, ${b.service}\n${fmtDay(b.date)} в ${b.time} · ${b.phone}`, tag: b.id });
+    } catch (e) { /* ок */ }
+  }
+  function toasts() {
+    const list = fresh();
+    document.title = (list.length ? `(${list.length}) ` : "") + "Панель — " + C.name;
+    const b = list[list.length - 1];
+    $("[data-toasts]").innerHTML = !b ? "" : `
+      <div class="toast" role="status">
+        <b>🔔 ${list.length > 1 ? `Новых заявок: ${list.length}` : "Новая заявка"}</b>
+        <span>${esc(b.name)} · ${esc(b.service)}</span>
+        <span>${esc(fmtDay(b.date))} в ${esc(b.time)} · <a href="tel:${esc(b.phone.replace(/[^\d+]/g, ""))}">${esc(b.phone)}</a></span>
+        ${list.length > 1 ? `<span>и ещё ${list.length - 1} — отмечены оранжевым в таблице</span>` : ""}
+        <button type="button" data-seen="all">Понятно</button>
+      </div>`;
+  }
+  function bellState() {
+    const btn = $("[data-bell]");
+    if (!("Notification" in window)) { btn.hidden = true; return; }
+    const p = Notification.permission;
+    btn.innerHTML = `<span aria-hidden="true">${p === "denied" ? "🔕" : "🔔"}</span><span class="bell-t">${p === "granted" ? "Включены" : p === "denied" ? "Запрещены" : "Уведомления"}</span>`;
+    btn.title = btn.ariaLabel = p === "granted" ? "Уведомления о новых заявках включены" : p === "denied" ? "Разрешите уведомления в настройках браузера" : "Включить уведомления о новых заявках";
+    btn.disabled = p !== "default";
+  }
+
   const fmtDay = (d) => {
     const today = iso(new Date()), tm = plus(1);
     if (d === today) return "Сегодня";
@@ -107,8 +156,7 @@
 
   function render() {
     document.querySelectorAll("[data-name]").forEach((el) => (el.textContent = C.name));
-    document.title = "Панель — " + C.name;
-    stats();
+    stats(); toasts();
     const rows = filtered();
     $("[data-out]").innerHTML = view === "patients" ? patients(rows) : table(rows);
   }
@@ -117,7 +165,7 @@
     const s = e.target.closest("[data-s]");
     if (s) {
       const b = data.find((x) => x.id === s.parentElement.dataset.id);
-      if (b) { b.status = s.dataset.s; save(); render(); }
+      if (b) { b.status = s.dataset.s; seen.add(b.id); saveSeen(); save(); render(); }
       return;
     }
     const th = e.target.closest("[data-sort]");
@@ -131,8 +179,25 @@
   });
   $("[data-search]").addEventListener("input", render);
   $("[data-filter]").addEventListener("change", render);
-  $("[data-reset]").addEventListener("click", () => { data = sample(); save(); render(); });
-  window.addEventListener("storage", (e) => { if (e.key === KEY) { data = load(); render(); } });
+  $("[data-reset]").addEventListener("click", () => { data = sample(); save(); seen = new Set(data.map((b) => b.id)); saveSeen(); render(); });
+  $("[data-toasts]").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-seen]"); if (!b) return;
+    data.forEach((x) => seen.add(x.id)); saveSeen(); render();
+  });
+  $("[data-bell]").addEventListener("click", async () => {
+    try { await Notification.requestPermission(); } catch (e) { /* ок */ }
+    bellState();
+  });
+  // Заявка пришла с сайта, пока панель открыта (другая вкладка этого браузера)
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY) return;
+    const before = new Set(data.map((b) => b.id));
+    data = load();
+    const added = data.filter((b) => !before.has(b.id) && !seen.has(b.id));
+    if (added.length) { beep(); added.forEach(sysNotify); }
+    render();
+  });
 
-  render();
+  render(); bellState();
+  if (fresh().length) beep();
 })();

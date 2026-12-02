@@ -29,7 +29,7 @@
     ru: {
       navServices: "Услуги", navDoctors: "Врачи", navContacts: "Контакты", book: "Записаться", bookHero: "Записаться на приём",
       services: "Услуги и цены", doctors: "Наши врачи", bookTitle: "Запись на приём",
-      bookSub: "Выберите услугу, день и время — сообщение откроется в WhatsApp.",
+      bookSub: "Четыре коротких вопроса — меньше минуты.",
       fService: "Услуга", fDay: "День", fTime: "Время", fName: "Ваше имя", fNamePh: "Например, Айпери", send: "Отправить в WhatsApp",
       reviews: "Отзывы", find: "Как нас найти", demo: "демо-сайт, данные условные", madeBy: "сделано в портфолио",
       free: "Бесплатно", from: "от ", years: (n) => `Опыт ${n} лет`, today: "Сегодня", pickDay: "Сначала выберите день",
@@ -37,13 +37,17 @@
       demoNote: "Это демо: в настоящем сайте сейчас откроется WhatsApp клиники с готовым сообщением.",
       fPhone: "Телефон", saved: "Заявка принята! Она уже в панели клиники — ", savedLink: "открыть панель",
       adminLink: "панель клиники (демо)",
+      q1: "Какая услуга нужна?", q2: "Когда вам удобно?", q3: "Как вас зовут?", q4: "Ваш номер телефона?",
+      next: "Дальше", back: "← Назад", confirm: "Записаться", stepOf: (i, n) => `Шаг ${i} из ${n}`,
+      needService: "Выберите услугу.", needName: "Напишите, как к вам обращаться.", needPhone: "Проверьте номер: нужно 9–12 цифр.",
+      doneTitle: (n) => `Спасибо, ${n}!`, doneText: "Заявка принята. Клиника свяжется с вами и подтвердит время.", again: "Записать ещё",
       wd: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"], locale: "ru-RU",
       msg: (c, s, d, t, n) => `Здравствуйте! Хочу записаться в «${c}».\nУслуга: ${s}\nДень: ${d}\nВремя: ${t}\nИмя: ${n}`
     },
     kg: {
       navServices: "Кызматтар", navDoctors: "Дарыгерлер", navContacts: "Байланыш", book: "Жазылуу", bookHero: "Кабыл алууга жазылуу",
       services: "Кызматтар жана баалар", doctors: "Биздин дарыгерлер", bookTitle: "Кабыл алууга жазылуу",
-      bookSub: "Кызматты, күндү жана убакытты тандаңыз — билдирүү WhatsApp'та ачылат.",
+      bookSub: "Төрт кыска суроо — бир мүнөткө жетпейт.",
       fService: "Кызмат", fDay: "Күн", fTime: "Убакыт", fName: "Атыңыз", fNamePh: "Мисалы, Айпери", send: "WhatsApp'ка жөнөтүү",
       reviews: "Пикирлер", find: "Бизди кантип табасыз", demo: "демо-сайт, маалыматтар шарттуу", madeBy: "портфолиодо жасалган",
       free: "Акысыз", from: "", years: (n) => `Тажрыйбасы ${n} жыл`, today: "Бүгүн", pickDay: "Алгач күндү тандаңыз",
@@ -51,6 +55,10 @@
       demoNote: "Бул демо: чыныгы сайтта азыр клиниканын WhatsApp'ы даяр билдирүү менен ачылат.",
       fPhone: "Телефон", saved: "Арыз кабыл алынды! Ал клиниканын панелинде — ", savedLink: "панелди ачуу",
       adminLink: "клиниканын панели (демо)",
+      q1: "Кандай кызмат керек?", q2: "Сизге качан ыңгайлуу?", q3: "Атыңыз ким?", q4: "Телефон номериңиз?",
+      next: "Андан ары", back: "← Артка", confirm: "Жазылуу", stepOf: (i, n) => `${n} кадамдын ${i}-кадамы`,
+      needService: "Кызматты тандаңыз.", needName: "Атыңызды жазыңыз.", needPhone: "Номерди текшериңиз: 9–12 сан керек.",
+      doneTitle: (n) => `Рахмат, ${n}!`, doneText: "Арыз кабыл алынды. Клиника сиз менен байланышып, убакытты ырастайт.", again: "Дагы жазылуу",
       wd: ["Жш", "Дш", "Шш", "Шр", "Бш", "Жм", "Иш"], locale: "ky-KG",
       msg: (c, s, d, t, n) => `Саламатсызбы! «${c}» клиникасына жазылгым келет.\nКызмат: ${s}\nКүн: ${d}\nУбакыт: ${t}\nАты: ${n}`
     }
@@ -68,7 +76,8 @@
   }
 
   let lang = localStorage.getItem("lang") || (BASE.kg ? "kg" : "ru");
-  let day = null, time = null, days = [];
+  let day = null, time = null, days = [], service = null, step = 0;
+  const STEPS = 4;
 
   function render() {
     const T = UI[lang], C = content(lang);
@@ -92,10 +101,10 @@
       <h3>${esc(d.name)}</h3><p>${esc(d.role)}</p><span class="years">${T.years(d.years)}</span></article>`).join("");
     $("[data-reviews]").innerHTML = C.reviews.map((r) => `
       <figure class="review"><blockquote>«${esc(r.text)}»</blockquote><figcaption>${esc(r.name)}</figcaption></figure>`).join("");
-    const sel = $("[data-book-service]"), keep = sel.value;
-    sel.innerHTML = C.services.map((s) => `<option value="${s.id}">${esc(s.name)} — ${money(s)}</option>`).join("");
-    if (keep) sel.value = keep;
-    renderDays(); renderTimes();
+    $("[data-opts]").innerHTML = C.services.map((s) => `
+      <button type="button" class="opt${s.id === service ? " on" : ""}" role="radio" aria-checked="${s.id === service}" data-sid="${s.id}">
+        <span>${esc(s.name)}</span><b>${money(s)}</b></button>`).join("");
+    renderDays(); renderTimes(); showStep();
     $("[data-book-note]").textContent = "";
     if (PERSONAL) $(".foot [data-t='demo']").textContent = lang === "kg"
       ? `«${PERSONAL}» үчүн демо-мисал · баалар жана текст шарттуу`
@@ -128,6 +137,42 @@
       : `<p class="hint">${T.noSlots}</p>`;
   }
 
+  // ── Шаги формы ──
+  const form = $("[data-book]");
+  const dayText = () => day.toLocaleDateString(UI[lang].locale, { weekday: "long", day: "numeric", month: "long" });
+  function showStep(focus) {
+    const T = UI[lang], C = content(lang);
+    form.querySelectorAll("[data-step]").forEach((el) => (el.hidden = +el.dataset.step !== step));
+    form.querySelectorAll(".progress i").forEach((el, i) => el.classList.toggle("on", i <= step));
+    $("[data-step-count]").textContent = T.stepOf(step + 1, STEPS);
+    $("[data-back]").style.visibility = step ? "visible" : "hidden";
+    $("[data-next]").textContent = step === STEPS - 1 ? T.confirm : T.next;
+    if (step === STEPS - 1 && service && day && time) {
+      const s = C.services.find((x) => x.id === service);
+      $("[data-summary]").textContent = `${s.name} · ${dayText()}, ${time}`;
+    }
+    if (focus) {
+      const inp = form.querySelector(`[data-step="${step}"] input`);
+      if (inp) inp.focus({ preventScroll: true });
+    }
+  }
+  function go(n) { step = Math.max(0, Math.min(STEPS - 1, n)); $("[data-book-note]").textContent = ""; showStep(true); }
+  const phoneOk = (p) => { const d = p.replace(/\D/g, ""); return d.length >= 9 && d.length <= 12; };
+  function stepError() {
+    const T = UI[lang];
+    if (step === 0 && !service) return T.needService;
+    if (step === 1 && (!day || !time)) return T.needSlot;
+    if (step === 2 && form.elements.name.value.trim().length < 2) return T.needName;
+    if (step === 3 && !phoneOk(form.elements.phone.value)) return T.needPhone;
+    return "";
+  }
+
+  $("[data-opts]").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sid]"); if (!b) return;
+    service = b.dataset.sid;
+    $$("[data-opts] .opt").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+    setTimeout(() => go(1), 180);
+  });
   $("[data-days]").addEventListener("click", (e) => {
     const b = e.target.closest("[data-i]"); if (!b) return;
     day = days[+b.dataset.i]; time = null; renderDays(); renderTimes();
@@ -135,6 +180,12 @@
   $("[data-times]").addEventListener("click", (e) => {
     const b = e.target.closest("[data-t-slot]"); if (!b) return;
     time = b.dataset.tSlot; renderTimes();
+    setTimeout(() => go(2), 180);
+  });
+  $("[data-back]").addEventListener("click", () => go(step - 1));
+  $("[data-again]").addEventListener("click", () => {
+    $("[data-done]").hidden = true; form.classList.remove("is-done");
+    service = null; day = null; time = null; form.reset(); step = 0; render();
   });
   $(".lang").addEventListener("click", (e) => {
     const b = e.target.closest("[data-lang]"); if (!b) return;
@@ -145,10 +196,12 @@
   $("[data-book]").addEventListener("submit", (e) => {
     e.preventDefault();
     const T = UI[lang], C = content(lang), note = $("[data-book-note]");
-    if (!day || !time) { note.textContent = T.needSlot; return; }
-    const s = C.services.find((x) => x.id === $("[data-book-service]").value);
-    const d = day.toLocaleDateString(T.locale, { weekday: "long", day: "numeric", month: "long" });
-    const name = e.target.name.value.trim(), phone = e.target.phone.value.trim();
+    const err = stepError();
+    if (err) { note.textContent = err; return; }
+    if (step < STEPS - 1) { go(step + 1); return; }
+    const s = C.services.find((x) => x.id === service);
+    const d = dayText();
+    const name = form.elements.name.value.trim(), phone = form.elements.phone.value.trim();
     const msg = T.msg(C.name, s.name, d, time, name) + "\nТел: " + phone;
     // Заявка сохраняется для панели клиники (admin.html). В демо — в этом браузере.
     const iso = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
@@ -157,8 +210,9 @@
       list.push({ id: Date.now().toString(36), created: new Date().toISOString(), name, phone, service: BASE.services.find((x) => x.id === s.id).name, date: iso, time, status: "new" });
       localStorage.setItem("bookings", JSON.stringify(list));
     } catch (err) { /* хранилище недоступно — просто без панели */ }
-    note.innerHTML = esc(T.saved) + `<a href="admin.html">${esc(T.savedLink)}</a>`;
-    e.target.reset(); day = null; time = null; renderDays(); renderTimes();
+    note.textContent = "";
+    $("[data-done-title]").textContent = T.doneTitle(name);
+    form.classList.add("is-done"); $("[data-done]").hidden = false;
     if (BASE.whatsapp) window.open("https://wa.me/" + BASE.whatsapp + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
   });
 

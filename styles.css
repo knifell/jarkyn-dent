@@ -146,3 +146,32 @@ select:focus, input:focus { outline: none; border-color: var(--accent); }
 /* тема */
 .hero h1 { font-size: clamp(30px, 8.2vw, 64px); }
 .logo { font-size: 16px; }
+
+/* ── Запись по шагам ── */
+.book-form.steps { display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
+.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.progress i { height: 4px; border-radius: 4px; background: var(--line); transition: background .25s; }
+.progress i.on { background: var(--accent); }
+.step-count { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: -8px; }
+.step { display: grid; gap: 16px; animation: stepIn .25s ease; }
+.step[hidden] { display: none; }
+@keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.q { font: var(--display-w, 600) clamp(22px, 3vw, 30px) var(--display), sans-serif; letter-spacing: var(--display-ls, 0); line-height: 1.15; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); font: 600 16px var(--body), sans-serif; color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.opt b { color: var(--accent); font-size: 14px; white-space: nowrap; }
+.opt:hover { border-color: var(--accent); }
+.opt.on { border-color: var(--accent); background: var(--soft); }
+.summary { color: var(--muted); font-size: 14px; }
+.step-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.book-form.steps .step-nav .btn { width: auto; flex: 1; max-width: 260px; margin-left: auto; }
+.btn-back { background: none; border: 0; padding: 12px 4px; font: 700 15px var(--body), sans-serif; color: var(--muted); cursor: pointer; }
+.btn-back:hover { color: var(--ink); }
+.book-form.is-done > :not(.done) { display: none; }
+.done { text-align: center; padding: 16px 0; display: grid; gap: 10px; justify-items: center; }
+.done-mark { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 32px; font-weight: 800; }
+.done h3 { font: var(--display-w, 600) 26px var(--display), sans-serif; }
+.done p { color: var(--muted); max-width: 36ch; }
+.done-links a, .link { color: var(--accent); font-weight: 700; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+@media (min-width: 900px) { .opts { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .step { animation: none; } }

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script src="config.js?v=2"></script>
 </head>
 <body>
@@ -59,26 +59,39 @@
     <section id="book" class="block book">
       <h2 data-t="bookTitle"></h2>
       <p class="sub" data-t="bookSub"></p>
-      <form class="book-form" data-book>
-        <label><span data-t="fService"></span>
-          <select name="service" data-book-service></select>
-        </label>
-        <div class="field">
-          <span data-t="fDay"></span>
-          <div class="days" data-days></div>
+      <!-- Запись по одному вопросу: услуга → день и время → имя → телефон -->
+      <form class="book-form steps" data-book novalidate>
+        <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="step-count" data-step-count aria-live="polite"></p>
+        <div class="step" data-step="0">
+          <h3 class="q" data-t="q1"></h3>
+          <div class="opts" data-opts role="radiogroup"></div>
         </div>
-        <div class="field">
-          <span data-t="fTime"></span>
-          <div class="times" data-times></div>
+        <div class="step" data-step="1" hidden>
+          <h3 class="q" data-t="q2"></h3>
+          <div class="field"><span data-t="fDay"></span><div class="days" data-days></div></div>
+          <div class="field"><span data-t="fTime"></span><div class="times" data-times></div></div>
         </div>
-        <label><span data-t="fName"></span>
-          <input name="name" autocomplete="name" data-t-ph="fNamePh" required>
-        </label>
-        <label><span data-t="fPhone"></span>
-          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0700 123 456" required pattern="[\d\s+()-]{9,20}">
-        </label>
-        <button class="btn" type="submit" data-t="send"></button>
-        <p class="book-note" data-book-note></p>
+        <div class="step" data-step="2" hidden>
+          <h3 class="q"><label for="b-name" data-t="q3"></label></h3>
+          <input id="b-name" name="name" autocomplete="name" data-t-ph="fNamePh" maxlength="60">
+        </div>
+        <div class="step" data-step="3" hidden>
+          <h3 class="q"><label for="b-phone" data-t="q4"></label></h3>
+          <input id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="0700 123 456" maxlength="20">
+          <p class="summary" data-summary></p>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn-back" data-back data-t="back"></button>
+          <button class="btn" type="submit" data-next></button>
+        </div>
+        <p class="book-note" data-book-note role="alert"></p>
+        <div class="done" data-done hidden>
+          <div class="done-mark" aria-hidden="true">✓</div>
+          <h3 data-done-title></h3>
+          <p data-t="doneText"></p>
+          <p class="done-links"><a href="admin.html" data-t="savedLink"></a> · <button type="button" class="link" data-again data-t="again"></button></p>
+        </div>
       </form>
     </section>
 
@@ -106,6 +119,6 @@
   </footer>
 
   <a class="wa-float" href="#book" data-t="book"></a>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

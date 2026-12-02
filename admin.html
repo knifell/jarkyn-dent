@@ -8,16 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="admin.css?v=2">
   <script src="config.js"></script>
 </head>
 <body class="admin">
   <header class="top">
     <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span><span data-name></span></a>
     <span class="tag">Панель</span>
+    <button type="button" class="bell" data-bell>🔔 Уведомления</button>
     <a class="btn btn-small btn-ghost" href="index.html">← На сайт</a>
   </header>
+  <div class="toasts" data-toasts aria-live="polite"></div>
 
   <main class="wrap">
     <div class="head">
@@ -52,6 +54,6 @@
       <button type="button" class="link" data-reset>Сбросить примеры</button></p>
   </main>
 
-  <script src="admin.js"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>
