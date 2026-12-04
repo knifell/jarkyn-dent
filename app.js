@@ -16,7 +16,7 @@
     BASE.name = PERSONAL.slice(0, 60);
     if (Q.get("p")) BASE.phone = Q.get("p").slice(0, 30);
     if (Q.get("a")) { BASE.address = Q.get("a").slice(0, 120); if (BASE.kg) BASE.kg.address = BASE.address; }
-    if (Q.get("a")) BASE.mapQuery = /бишкек/i.test(BASE.address) ? BASE.address : "Бишкек, " + BASE.address;
+    if (Q.get("a")) BASE.mapQuery = /бишкек|(^|[\s,])ош([\s,]|$)/i.test(BASE.address) ? BASE.address : "Бишкек, " + BASE.address;
     if (/^\d{10,15}$/.test(Q.get("w") || "")) BASE.whatsapp = Q.get("w");
     if (BASE.kg && Q.get("lang") === "ru") localStorage.setItem("lang", "ru");
   }
